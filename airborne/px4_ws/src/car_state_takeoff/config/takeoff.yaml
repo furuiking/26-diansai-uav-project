@@ -1,0 +1,24 @@
+trigger:
+  topic: /car/state
+  command: Set off for Task One
+flight:
+  takeoff_alt_m: 1.3
+  prestream_seconds: 2.0
+  hover_seconds: 3.0
+  timer_period_s: 0.1
+  yaw_rad: 0.0
+  tolerances:
+    xy_m: 0.20
+    z_m: 0.15
+mission:
+  target_ned_x_m: 0.875
+  target_ned_y_m: 0.375
+  forward_ned_x_m: 1.5
+topics:
+  offboard_control_mode: /fmu/in/offboard_control_mode
+  trajectory_setpoint: /fmu/in/trajectory_setpoint
+  vehicle_command: /fmu/in/vehicle_command
+  vehicle_odometry: /fmu/out/vehicle_odometry
+  vehicle_status: /fmu/out/vehicle_status_v1
+  vehicle_command_ack: /fmu/out/vehicle_command_ack
+  vehicle_land_detected: /fmu/out/vehicle_land_detected

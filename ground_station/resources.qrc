@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/">
+        <file>assets/field_map.png</file>
+    </qresource>
+</RCC>

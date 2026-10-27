@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.8)
+project(car_state_track_car)
+find_package(ament_cmake REQUIRED)
+install(PROGRAMS car_state_track_car/controller.py DESTINATION lib/${PROJECT_NAME} RENAME car_state_track_car)
+install(DIRECTORY config DESTINATION share/${PROJECT_NAME})
+ament_package()

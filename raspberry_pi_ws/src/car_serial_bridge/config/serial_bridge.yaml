@@ -1,0 +1,6 @@
+car_serial_bridge:
+  ros__parameters:
+    device: /dev/serial0
+    baud_rate: 115200
+    mission_2_enabled: true
+    cache_size: 64

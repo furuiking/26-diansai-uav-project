@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>diansai26_ground_station</name>
+  <version>1.0.0</version>
+  <description>26电赛无人机 Qt 6 / ROS 2 地面站。</description>
+  <maintainer email="team@example.com">26电赛项目组</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
