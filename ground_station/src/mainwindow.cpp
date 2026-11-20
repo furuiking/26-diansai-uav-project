@@ -21,6 +21,7 @@ const QString kUavActionTopicName = "/uav_action";
 const QString kDroneStateTopicName = "/Drone/state";
 const QStringList kCarPoints = {"A", "B", "C", "D"};
 const QStringList kUavPoints = {"A", "B", "C", "D", "H"};
+const QStringList kPointKeys = {"point", "position", "location", "site", "target"};
 const QStringList kUavActions = {"伴飞", "抛投", "降落", "起飞"};
 }
 
@@ -300,6 +301,10 @@ void MainWindow::receiveDroneStateMessage(const QString &message)
 
 void MainWindow::setActivePoint(QHash<QString, QLabel *> &boxes, QString &currentPoint, const QString &point)
 {
+    if (currentPoint == point) {
+        return;
+    }
+
     if (!currentPoint.isEmpty() && boxes.contains(currentPoint)) {
         boxes.value(currentPoint)->setStyleSheet(pointStyle(false));
     }
@@ -313,24 +318,20 @@ void MainWindow::setActivePoint(QHash<QString, QLabel *> &boxes, QString &curren
 
 QString MainWindow::extractPoint(const QString &message, const QStringList &allowedPoints) const
 {
-    QJsonParseError error;
-    const QJsonDocument doc = QJsonDocument::fromJson(message.toUtf8(), &error);
-    if (error.error == QJsonParseError::NoError && doc.isObject()) {
+    const QString text = message.trimmed();
+    if (text.size() == 1) {
+        const QString point = text.toUpper();
+        return allowedPoints.contains(point) ? point : QString();
+    }
+
+    const QJsonDocument doc = QJsonDocument::fromJson(text.toUtf8());
+    if (doc.isObject()) {
         const QJsonObject object = doc.object();
-        const QStringList keys = {"point", "position", "location", "site", "target"};
-        for (const QString &key : keys) {
+        for (const QString &key : kPointKeys) {
             const QString value = object.value(key).toString().trimmed().toUpper();
             if (allowedPoints.contains(value)) {
                 return value;
             }
-        }
-    }
-
-    const QString upper = message.toUpper();
-    for (const QChar ch : upper) {
-        const QString point(ch);
-        if (allowedPoints.contains(point)) {
-            return point;
         }
     }
 
