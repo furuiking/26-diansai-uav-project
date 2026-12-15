@@ -1,13 +1,18 @@
 #include "mainwindow.h"
 
+#include <QAction>
 #include <QDateTime>
+#include <QFileDialog>
 #include <QFrame>
 #include <QGridLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QMenuBar>
 #include <QMessageBox>
+#include <QSaveFile>
+#include <QStatusBar>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QResizeEvent>
@@ -95,6 +100,13 @@ MainWindow::MainWindow(QWidget *parent)
         " font-family: monospace; font-size: 13px; padding: 6px; }"
     );
     rightLayout->addWidget(logView_, 1);
+
+    auto *exportAction = menuBar()->addMenu("文件")->addAction("导出最近日志…");
+    exportAction->setEnabled(false);
+    connect(logView_, &QPlainTextEdit::textChanged, this, [this, exportAction] {
+        exportAction->setEnabled(!logView_->document()->isEmpty());
+    });
+    connect(exportAction, &QAction::triggered, this, &MainWindow::exportLog);
 
     rootLayout->addWidget(mapView_, 1);
     rootLayout->addWidget(rightPanel, 2);
@@ -366,6 +378,25 @@ void MainWindow::appendLog(const QString &source, const QString &message, const 
 {
     const QString time = QDateTime::currentDateTime().toString("HH:mm:ss");
     logView_->appendPlainText(QString("[%1] %2 -> %3 | %4").arg(time, source, point, message));
+}
+
+void MainWindow::exportLog()
+{
+    // 在打开对话框前固定快照，避免选文件期间新消息挤掉要保存的日志。
+    const QByteArray snapshot = logView_->toPlainText().toUtf8() + '\n';
+    const QString name = QDateTime::currentDateTime().toString("'ground-station-'yyyyMMdd-HHmmss'.txt'");
+    const QString path = QFileDialog::getSaveFileName(
+        this, "导出最近日志", name, "文本文件 (*.txt);;所有文件 (*)");
+    if (path.isEmpty()) {
+        return;
+    }
+
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly) || file.write(snapshot) != snapshot.size() || !file.commit()) {
+        QMessageBox::warning(this, "日志导出失败", file.errorString());
+        return;
+    }
+    statusBar()->showMessage(QString("日志已保存至 %1").arg(path), 5000);
 }
 
 QString MainWindow::pointStyle(bool active) const

@@ -53,6 +53,7 @@ private:
     QString extractPoint(const QString &message, const QStringList &allowedPoints) const;
     QString extractAction(const QString &message) const;
     void appendLog(const QString &source, const QString &message, const QString &point);
+    void exportLog();
     QString pointStyle(bool active) const;
     QString actionStyle() const;
 
